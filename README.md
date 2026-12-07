@@ -45,3 +45,11 @@ No Round Robin, informe o quantum antes dos processos. Os tempos de chegada deve
 - **Trocas de contexto**: mudanças de processo entre segmentos consecutivos do Gantt (sem custo temporal modelado).
 
 Use os mesmos processos para todas as políticas. Os resultados, os valores de quantum testados e a conclusão devem ser registrados em `docs/relatorio.md`.
+
+## Testes do Round Robin
+
+Execute a suíte de testes automatizados a partir da raiz do repositório:
+
+```powershell
+python -m unittest discover -s tests -v
+```

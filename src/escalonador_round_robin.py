@@ -29,6 +29,15 @@ def escalonamento_round_robin(processos, quantum):
     ordenados = sorted(processos, key=lambda p: (p.chegada, p.pid))
     fila = deque()
     gantt = []
+
+    def registrar_segmento(nome, inicio, fim):
+        if inicio == fim:
+            return
+        if gantt and gantt[-1][0] == nome and gantt[-1][2] == inicio:
+            gantt[-1] = (nome, gantt[-1][1], fim)
+        else:
+            gantt.append((nome, inicio, fim))
+
     proximo = 0
     tempo = 0
     concluidos = 0
@@ -55,14 +64,14 @@ def escalonamento_round_robin(processos, quantum):
         while proximo < len(ordenados) and ordenados[proximo].chegada < fim_fatia:
             chegada = ordenados[proximo].chegada
             if chegada > tempo:
-                gantt.append((f"P{atual.pid}", tempo, chegada))
+                registrar_segmento(f"P{atual.pid}", tempo, chegada)
                 atual.tempo_restante -= chegada - tempo
                 tempo = chegada
             fila.append(ordenados[proximo])
             proximo += 1
 
         if tempo < fim_fatia:
-            gantt.append((f"P{atual.pid}", tempo, fim_fatia))
+            registrar_segmento(f"P{atual.pid}", tempo, fim_fatia)
             atual.tempo_restante -= fim_fatia - tempo
             tempo = fim_fatia
 
