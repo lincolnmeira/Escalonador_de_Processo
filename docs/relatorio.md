@@ -1,6 +1,6 @@
 # Comparação de políticas de escalonamento de CPU
 
-> **Rascunho de trabalho.** Os resultados numéricos e a conclusão devem ser preenchidos após executar as três políticas com a mesma carga de processos. Não se deve declarar um algoritmo vencedor sem fixar essa carga e o quantum do Round Robin.
+Os resultados abaixo usam a mesma carga do enunciado em todas as políticas. Para Round Robin foram avaliados quanta 2 e 4.
 
 ## 1. Objetivo
 
@@ -27,8 +27,8 @@ Para cada processo, `espera = turnaround - tempo de CPU` e `turnaround = fim - c
 
 | Política | Quantum | Espera média | Turnaround médio | Resposta média | Utilização | Trocas de contexto |
 |---|---:|---:|---:|---:|---:|---:|
-| FCFS | — | A preencher | A preencher | A preencher | A preencher | A preencher |
-| SJF preemptivo | — | A preencher | A preencher | A preencher | A preencher | A preencher |
+| FCFS | — | 4,00 | 6,75 | 4,00 | 100% | 3 |
+| SJF preemptivo | — | 2,25 | 5,00 | 0,50 | 100% | 5 |
 | Round Robin | 2 | 4,50 | 7,25 | 1,75 | 100% | 6 |
 | Round Robin | 4 | 4,75 | 7,50 | 3,25 | 100% | 4 |
 
@@ -45,21 +45,28 @@ Com quantum 2, o Gantt foi `P0(0–2) → P1(2–4) → P2(4–5) → P0(5–7) 
 
 Com quantum 4, o Gantt foi `P0(0–4) → P1(4–7) → P2(7–8) → P3(8–10) → P0(10–11)`. As esperas foram P0=6, P1=3, P2=5 e P3=5; os turnarounds foram P0=11, P1=6, P2=6 e P3=7. Esses tempos de conclusão, espera e turnaround correspondem aos exibidos na imagem enviada. Nos dois quanta a CPU permaneceu ocupada durante todo o intervalo.
 
-### Testes funcionais automatizados do Round Robin
+Para FCFS, o Gantt foi `P0(0–5) → P1(5–8) → P2(8–9) → P3(9–11)`. As esperas por processo foram 0, 4, 6 e 6; os turnarounds foram 5, 7, 7 e 8. As médias reproduzem os valores observados na simulação do usuário: espera 4,00 e turnaround 6,75.
 
-Foi criada uma suíte com `unittest` em `tests/test_round_robin.py`. Execução: `python -m unittest discover -s tests -v`. **Resultado: 5 testes aprovados.**
+Para SJF preemptivo, o Gantt foi `P0(0–1) → P1(1–2) → P2(2–3) → P1(3–5) → P3(5–7) → P0(7–11)`. As esperas foram P0=6, P1=1, P2=0 e P3=2; os turnarounds foram P0=11, P1=4, P2=1 e P3=4. As médias coincidem com a simulação mostrada: espera 2,25 e turnaround 5,00.
+
+### Testes automatizados
+
+A suíte usa `unittest` e cobre resultados de FCFS, SJF preemptivo e Round Robin sobre a carga do enunciado, além de cenários específicos para Round Robin. Execute na raiz do repositório com `python -m unittest discover -s tests -v`. **Resultado: 9 testes aprovados.**
 
 | Caso | Verificação | Resultado |
 |---|---|---|
-| Chegadas simultâneas | Ordem das fatias e métricas de conclusão, espera e turnaround | Aprovado |
-| Chegada durante uma fatia | Processo recém-chegado entra na fila antes do processo preemptado | Aprovado |
-| CPU ociosa | Intervalos sem processos prontos são representados no Gantt | Aprovado |
-| Quantum maior que o burst | Processo termina sem ser preemptado | Aprovado |
-| Entradas inválidas | Quantum zero e lista de processos vazia são rejeitados | Aprovado |
+| FCFS com carga do enunciado | Gantt, espera média, turnaround, resposta, utilização e trocas | Aprovado |
+| SJF preemptivo com carga do enunciado | Gantt, espera média, turnaround, resposta, utilização e trocas | Aprovado |
+| Round Robin com carga do enunciado | Gantt e métricas para quantum 2 e quantum 4 | Aprovado |
+| RR com chegadas simultâneas | Ordem das fatias e métricas por processo | Aprovado |
+| RR com chegada durante uma fatia | Recém-chegado entra na fila antes do processo preemptado | Aprovado |
+| RR com intervalos ociosos | Intervalos sem processos prontos aparecem no Gantt | Aprovado |
+| RR com quantum maior que o burst | Processo termina sem ser preemptado | Aprovado |
+| RR com entradas inválidas | Quantum zero e carga vazia são rejeitados | Aprovado |
 
 ## 6. Análise e conclusão
 
-**Parcial:** para a carga do enunciado, quantum 2 teve menor espera média (4,50 contra 4,75) e menor turnaround médio (7,25 contra 7,50) que quantum 4. Já quantum 4 teve menos mudanças entre processos (4 contra 6). Ambos mantiveram 100% de utilização. Essa comparação descreve apenas os dois quanta do Round Robin; FCFS e SJF preemptivo ainda precisam ser executados com a mesma carga antes de concluir qual política foi melhor no geral.
+Nesta carga, SJF preemptivo obteve as menores médias de espera (2,25), turnaround (5,00) e resposta (0,50). FCFS teve menos trocas de contexto (3), enquanto todos os métodos mantiveram a CPU ocupada em 100% do intervalo. O Round Robin com quantum 2 apresentou médias melhores de espera, turnaround e resposta do que com quantum 4, mas produziu mais trocas (6 contra 4). Assim, SJF preemptivo foi o melhor para reduzir os tempos médios nesta carga; FCFS gerou menos mudanças de processo. Essa conclusão depende dos quatro processos avaliados e não estabelece um vencedor para todas as cargas.
 
 ## 7. Limitações
 

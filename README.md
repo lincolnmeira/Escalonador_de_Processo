@@ -46,9 +46,9 @@ No Round Robin, informe o quantum antes dos processos. Os tempos de chegada deve
 
 Use os mesmos processos para todas as políticas. Os resultados, os valores de quantum testados e a conclusão devem ser registrados em `docs/relatorio.md`.
 
-## Testes do Round Robin
+## Testes automatizados
 
-Execute a suíte de testes automatizados a partir da raiz do repositório:
+Os testes cobrem FCFS, SJF preemptivo e Round Robin. Execute a partir da raiz do repositório:
 
 ```powershell
 python -m unittest discover -s tests -v
