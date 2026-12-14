@@ -28,17 +28,17 @@ def metricas(processos, gantt):
 
 class TestComparacaoCargaEnunciado(unittest.TestCase):
     def test_fcfs_carga_enunciado(self):
-        processos = [ProcessoFCFS(i, chegada, cpu)
+        processos = [ProcessoFCFS(100 + i, chegada, cpu)
                      for i, (chegada, cpu) in enumerate(CARGA_ENUNCIADO)]
 
         concluidos = escalonamento_fcfs(processos)
         gantt = [(f"P{p.pid}", p.inicio, p.fim) for p in concluidos]
 
-        self.assertEqual(gantt, [("P0", 0, 5), ("P1", 5, 8), ("P2", 8, 9), ("P3", 9, 11)])
+        self.assertEqual(gantt, [("P100", 0, 5), ("P101", 5, 8), ("P102", 8, 9), ("P103", 9, 11)])
         self.assertEqual(metricas(concluidos, gantt), (4.0, 6.75, 4.0, 100.0, 3))
 
     def test_sjf_preemptivo_carga_enunciado(self):
-        processos = [ProcessoSJF(i, chegada, cpu)
+        processos = [ProcessoSJF(100 + i, chegada, cpu)
                      for i, (chegada, cpu) in enumerate(CARGA_ENUNCIADO)]
 
         concluidos, gantt = escalonamento_sjf_preemptivo(processos)
@@ -46,33 +46,34 @@ class TestComparacaoCargaEnunciado(unittest.TestCase):
         gantt = [tuple(segmento) for segmento in gantt]
         self.assertEqual(
             gantt,
-            [("P0", 0, 1), ("P1", 1, 2), ("P2", 2, 3),
-             ("P1", 3, 5), ("P3", 5, 7), ("P0", 7, 11)],
+            [("P100", 0, 1), ("P101", 1, 2), ("P102", 2, 3),
+             ("P101", 3, 5), ("P103", 5, 7), ("P100", 7, 11)],
         )
         self.assertEqual(metricas(concluidos, gantt), (2.25, 5.0, 0.5, 100.0, 5))
 
     def test_round_robin_quantum_2_carga_enunciado(self):
-        processos = [ProcessoRR(i, chegada, cpu)
+        processos = [ProcessoRR(100 + i, chegada, cpu)
                      for i, (chegada, cpu) in enumerate(CARGA_ENUNCIADO)]
 
         concluidos, gantt = escalonamento_round_robin(processos, quantum=2)
 
         self.assertEqual(
             gantt,
-            [("P0", 0, 2), ("P1", 2, 4), ("P2", 4, 5), ("P0", 5, 7),
-             ("P3", 7, 9), ("P1", 9, 10), ("P0", 10, 11)],
+            [("P100", 0, 2), ("P101", 2, 4), ("P102", 4, 5), ("P100", 5, 7),
+             ("P103", 7, 9), ("P101", 9, 10), ("P100", 10, 11)],
         )
         self.assertEqual(metricas(concluidos, gantt), (4.5, 7.25, 1.75, 100.0, 6))
 
     def test_round_robin_quantum_4_carga_enunciado(self):
-        processos = [ProcessoRR(i, chegada, cpu)
+        processos = [ProcessoRR(100 + i, chegada, cpu)
                      for i, (chegada, cpu) in enumerate(CARGA_ENUNCIADO)]
 
         concluidos, gantt = escalonamento_round_robin(processos, quantum=4)
 
         self.assertEqual(
             gantt,
-            [("P0", 0, 4), ("P1", 4, 7), ("P2", 7, 8), ("P3", 8, 10), ("P0", 10, 11)],
+            [("P100", 0, 4), ("P101", 4, 7), ("P102", 7, 8),
+             ("P103", 8, 10), ("P100", 10, 11)],
         )
         self.assertEqual(metricas(concluidos, gantt), (4.75, 7.5, 3.25, 100.0, 4))
 

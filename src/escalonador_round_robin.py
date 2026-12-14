@@ -3,6 +3,9 @@
 from collections import deque
 
 
+PID_INICIAL = 100
+
+
 class Processo:
     def __init__(self, pid, chegada, tempo_cpu):
         if chegada < 0:
@@ -90,6 +93,63 @@ def escalonamento_round_robin(processos, quantum):
     return ordenados, gantt
 
 
+def gerar_execucao_passo_a_passo(processos, quantum):
+    """Reproduz a fila FIFO e retorna (tempo, CPU, fila pronta) por u.t."""
+    if quantum <= 0:
+        raise ValueError("O quantum deve ser maior que zero.")
+    if not processos:
+        raise ValueError("Informe ao menos um processo.")
+
+    ordenados = sorted(processos, key=lambda p: (p.chegada, p.pid))
+    restantes = {p.pid: p.tempo_cpu for p in ordenados}
+    fila = deque()
+    trace = []
+    proximo = 0
+    tempo = 0
+    atual = None
+    usados = 0
+    concluidos = 0
+
+    while concluidos < len(ordenados):
+        while proximo < len(ordenados) and ordenados[proximo].chegada <= tempo:
+            fila.append(ordenados[proximo])
+            proximo += 1
+
+        if atual is None:
+            if not fila:
+                trace.append((tempo, "OCIOSA", []))
+                tempo += 1
+                continue
+            atual = fila.popleft()
+            usados = 0
+
+        trace.append((tempo, f"P{atual.pid}", [f"P{p.pid}" for p in fila]))
+        restantes[atual.pid] -= 1
+        usados += 1
+        tempo += 1
+
+        while proximo < len(ordenados) and ordenados[proximo].chegada <= tempo:
+            fila.append(ordenados[proximo])
+            proximo += 1
+
+        if restantes[atual.pid] == 0:
+            atual = None
+            concluidos += 1
+        elif usados == quantum:
+            fila.append(atual)
+            atual = None
+
+    return trace
+
+
+def mostrar_execucao_passo_a_passo(processos, quantum):
+    print("\nSIMULAÇÃO PASSO A PASSO")
+    print("=" * 80)
+    for tempo, executando, fila in gerar_execucao_passo_a_passo(processos, quantum):
+        print(f"Tempo {tempo:>2}: CPU = {executando:<6} | Fila = {fila}")
+    print("=" * 80)
+
+
 def mostrar_resultado(processos, gantt):
     print("\nRESULTADO DO ESCALONAMENTO ROUND ROBIN")
     print(f"{'PID':<6}{'Chegada':<10}{'CPU':<8}{'Início':<10}{'Fim':<8}{'Espera':<10}{'Turnaround':<12}")
@@ -117,12 +177,14 @@ def main():
         raise ValueError("Informe ao menos um processo.")
     processos = []
     for pid in range(n):
-        print(f"\nProcesso P{pid}")
+        pid_processo = PID_INICIAL + pid
+        print(f"\nProcesso P{pid_processo}")
         chegada = int(input("Tempo de chegada: "))
         tempo_cpu = int(input("Tempo de CPU: "))
-        processos.append(Processo(pid, chegada, tempo_cpu))
+        processos.append(Processo(pid_processo, chegada, tempo_cpu))
     resultado, gantt = escalonamento_round_robin(processos, quantum)
     mostrar_resultado(resultado, gantt)
+    mostrar_execucao_passo_a_passo(resultado, quantum)
 
 
 if __name__ == "__main__":

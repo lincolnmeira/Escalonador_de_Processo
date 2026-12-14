@@ -9,6 +9,9 @@ class Processo:
         self.turnaround = 0
 
 
+PID_INICIAL = 100
+
+
 def escalonamento_fcfs(processos):
     processos.sort(key=lambda p: p.chegada)
     tempo_atual = 0
@@ -115,11 +118,12 @@ def main():
     processos = []
 
     for i in range(n):
-        print(f"\nProcesso {i + 1} (PID = {i})")
+        pid = PID_INICIAL + i
+        print(f"\nProcesso {i + 1} (PID = {pid})")
         chegada = int(input("Tempo de chegada: "))
         tempo_cpu = int(input("Tempo de CPU: "))
 
-        processos.append(Processo(i, chegada, tempo_cpu))
+        processos.append(Processo(pid, chegada, tempo_cpu))
 
     processos = escalonamento_fcfs(processos)
 

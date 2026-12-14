@@ -36,33 +36,37 @@ Para cada processo, `espera = turnaround - tempo de CPU` e `turnaround = fim - c
 
 | PID | Chegada | Tempo de CPU |
 |---|---:|---:|
-| P0 | 0 | 5 |
-| P1 | 1 | 3 |
-| P2 | 2 | 1 |
-| P3 | 3 | 2 |
+| P100 | 0 | 5 |
+| P101 | 1 | 3 |
+| P102 | 2 | 1 |
+| P103 | 3 | 2 |
 
-Com quantum 2, o Gantt foi `P0(0–2) → P1(2–4) → P2(4–5) → P0(5–7) → P3(7–9) → P1(9–10) → P0(10–11)`. As esperas foram P0=6, P1=6, P2=2 e P3=4; os turnarounds foram P0=11, P1=9, P2=3 e P3=6.
+Com quantum 2, o Gantt foi `P100(0–2) → P101(2–4) → P102(4–5) → P100(5–7) → P103(7–9) → P101(9–10) → P100(10–11)`. As esperas foram P100=6, P101=6, P102=2 e P103=4; os turnarounds foram P100=11, P101=9, P102=3 e P103=6.
 
-Com quantum 4, o Gantt foi `P0(0–4) → P1(4–7) → P2(7–8) → P3(8–10) → P0(10–11)`. As esperas foram P0=6, P1=3, P2=5 e P3=5; os turnarounds foram P0=11, P1=6, P2=6 e P3=7. Esses tempos de conclusão, espera e turnaround correspondem aos exibidos na imagem enviada. Nos dois quanta a CPU permaneceu ocupada durante todo o intervalo.
+Com quantum 4, o Gantt foi `P100(0–4) → P101(4–7) → P102(7–8) → P103(8–10) → P100(10–11)`. As esperas foram P100=6, P101=3, P102=5 e P103=5; os turnarounds foram P100=11, P101=6, P102=6 e P103=7. Esses tempos de conclusão, espera e turnaround correspondem aos exibidos na imagem enviada. Nos dois quanta a CPU permaneceu ocupada durante todo o intervalo.
 
-Para FCFS, o Gantt foi `P0(0–5) → P1(5–8) → P2(8–9) → P3(9–11)`. As esperas por processo foram 0, 4, 6 e 6; os turnarounds foram 5, 7, 7 e 8. As médias reproduzem os valores observados na simulação do usuário: espera 4,00 e turnaround 6,75.
+Para FCFS, o Gantt foi `P100(0–5) → P101(5–8) → P102(8–9) → P103(9–11)`. As esperas por processo foram 0, 4, 6 e 6; os turnarounds foram 5, 7, 7 e 8. As médias reproduzem os valores observados na simulação do usuário: espera 4,00 e turnaround 6,75.
 
-Para SJF preemptivo, o Gantt foi `P0(0–1) → P1(1–2) → P2(2–3) → P1(3–5) → P3(5–7) → P0(7–11)`. As esperas foram P0=6, P1=1, P2=0 e P3=2; os turnarounds foram P0=11, P1=4, P2=1 e P3=4. As médias coincidem com a simulação mostrada: espera 2,25 e turnaround 5,00.
+Para SJF preemptivo, o Gantt foi `P100(0–1) → P101(1–2) → P102(2–3) → P101(3–5) → P103(5–7) → P100(7–11)`. As esperas foram P100=6, P101=1, P102=0 e P103=2; os turnarounds foram P100=11, P101=4, P102=1 e P103=4. As médias coincidem com a simulação mostrada: espera 2,25 e turnaround 5,00.
+
+No Round Robin com quantum 2, a fila também foi registrada a cada unidade de tempo. O início da execução foi `Tempo 0: CPU=P100, fila=[]`; `Tempo 1: CPU=P100, fila=[P101]`; `Tempo 2: CPU=P101, fila=[P102, P100]`; `Tempo 3: CPU=P101, fila=[P102, P100, P103]`; `Tempo 4: CPU=P102, fila=[P100, P103, P101]`. Essa sequência demonstra a admissão das chegadas na fila e o retorno do processo preemptado ao seu final.
 
 ### Testes automatizados
 
-A suíte usa `unittest` e cobre resultados de FCFS, SJF preemptivo e Round Robin sobre a carga do enunciado, além de cenários específicos para Round Robin. Execute na raiz do repositório com `python -m unittest discover -s tests -v`. **Resultado: 9 testes aprovados.**
+A suíte usa `unittest` e cobre resultados de FCFS, SJF preemptivo e Round Robin sobre a carga do enunciado, além de cenários específicos para Round Robin. Execute na raiz do repositório com `python -m unittest discover -s tests -v`. **Resultado: 10 testes aprovados.**
 
 | Caso | Verificação | Resultado |
 |---|---|---|
 | FCFS com carga do enunciado | Gantt, espera média, turnaround, resposta, utilização e trocas | Aprovado |
 | SJF preemptivo com carga do enunciado | Gantt, espera média, turnaround, resposta, utilização e trocas | Aprovado |
-| Round Robin com carga do enunciado | Gantt e métricas para quantum 2 e quantum 4 | Aprovado |
+| Round Robin, quantum 2, com carga do enunciado | Gantt e métricas comparativas | Aprovado |
+| Round Robin, quantum 4, com carga do enunciado | Gantt e métricas comparativas | Aprovado |
 | RR com chegadas simultâneas | Ordem das fatias e métricas por processo | Aprovado |
 | RR com chegada durante uma fatia | Recém-chegado entra na fila antes do processo preemptado | Aprovado |
 | RR com intervalos ociosos | Intervalos sem processos prontos aparecem no Gantt | Aprovado |
 | RR com quantum maior que o burst | Processo termina sem ser preemptado | Aprovado |
 | RR com entradas inválidas | Quantum zero e carga vazia são rejeitados | Aprovado |
+| RR passo a passo | Fila FIFO por unidade de tempo, coerente com Gantt e PIDs a partir de 100 | Aprovado |
 
 ## 6. Análise e conclusão
 

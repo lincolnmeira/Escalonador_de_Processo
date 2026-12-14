@@ -1,6 +1,10 @@
 import unittest
 
-from src.escalonador_round_robin import Processo, escalonamento_round_robin
+from src.escalonador_round_robin import (
+    Processo,
+    escalonamento_round_robin,
+    gerar_execucao_passo_a_passo,
+)
 
 
 class TestRoundRobin(unittest.TestCase):
@@ -56,6 +60,38 @@ class TestRoundRobin(unittest.TestCase):
             escalonamento_round_robin([Processo("A", 0, 1)], quantum=0)
         with self.assertRaises(ValueError):
             escalonamento_round_robin([], quantum=1)
+
+    def test_passo_a_passo_mostra_fila_fifo_com_pids_desde_100(self):
+        processos = [
+            Processo(100, 0, 5),
+            Processo(101, 1, 3),
+            Processo(102, 2, 1),
+            Processo(103, 3, 2),
+        ]
+
+        trace = gerar_execucao_passo_a_passo(processos, quantum=2)
+
+        self.assertEqual(
+            trace[:5],
+            [
+                (0, "P100", []),
+                (1, "P100", ["P101"]),
+                (2, "P101", ["P102", "P100"]),
+                (3, "P101", ["P102", "P100", "P103"]),
+                (4, "P102", ["P100", "P103", "P101"]),
+            ],
+        )
+        gantt = [
+            ("P100", 0, 2), ("P101", 2, 4), ("P102", 4, 5),
+            ("P100", 5, 7), ("P103", 7, 9), ("P101", 9, 10),
+            ("P100", 10, 11),
+        ]
+        for tempo, cpu, _ in trace:
+            esperado = next(
+                (nome for nome, inicio, fim in gantt if inicio <= tempo < fim),
+                "OCIOSA",
+            )
+            self.assertEqual(cpu, esperado)
 
 
 if __name__ == "__main__":

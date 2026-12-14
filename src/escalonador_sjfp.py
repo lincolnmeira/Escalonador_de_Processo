@@ -10,6 +10,9 @@ class Processo:
         self.turnaround = 0
 
 
+PID_INICIAL = 100
+
+
 def escalonamento_sjf_preemptivo(processos):
     tempo_atual = 0
     concluidos = 0
@@ -96,7 +99,7 @@ def mostrar_gantt(gantt):
     print("=" * 80)
 
 
-def mostrar_execucao_passo_a_passo(gantt):
+def mostrar_execucao_passo_a_passo(processos, gantt):
     print("\nSIMULAÇÃO PASSO A PASSO")
     print("=" * 80)
 
@@ -110,7 +113,22 @@ def mostrar_execucao_passo_a_passo(gantt):
                 executando = nome
                 break
 
-        print(f"Tempo {t:>2}: CPU = {executando}")
+        prontos = []
+        for p in processos:
+            if p.chegada > t or p.fim <= t:
+                continue
+            executado = sum(
+                max(0, min(t, fim) - inicio)
+                for nome, inicio, fim in gantt
+                if nome == f"P{p.pid}" and inicio < t
+            )
+            restante = p.tempo_cpu - executado
+            if restante > 0 and f"P{p.pid}" != executando:
+                prontos.append((restante, p.pid))
+        prontos.sort(key=lambda item: item[0])
+        fila_prontos = [f"P{pid}" for _, pid in prontos]
+
+        print(f"Tempo {t:>2}: CPU = {executando:<6} | Prontos = {fila_prontos}")
 
     print("=" * 80)
 
@@ -125,7 +143,7 @@ def main():
     processos = []
 
     for i in range(n):
-        pid =  i
+        pid = PID_INICIAL + i
         print(f"\nProcesso {i + 1} (PID = {pid})")
         chegada = int(input("Tempo de chegada: "))
         tempo_cpu = int(input("Tempo de CPU: "))
@@ -136,7 +154,7 @@ def main():
 
     mostrar_tabela(processos)
     mostrar_gantt(gantt)
-    mostrar_execucao_passo_a_passo(gantt)
+    mostrar_execucao_passo_a_passo(processos, gantt)
 
 
 if __name__ == "__main__":
